@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    container_name: note-app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./app:/app/app
+      - ./data:/app/data
+    environment:
+      - FLASK_ENV=development
+      - SECRET_KEY=dev-secret-key-change-in-production
+      - DATABASE_PATH=/app/data/notes.db
+    restart: unless-stopped

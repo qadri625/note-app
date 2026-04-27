@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Note App{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">📝 Note App</a>
+            <div class="nav-links">
+                {% if current_user.is_authenticated %}
+                    <span class="user-name">Welcome, {{ current_user.username }}!</span>
+                    <a href="{{ url_for('notes.dashboard') }}" class="nav-link">Dashboard</a>
+                    <a href="{{ url_for('notes.new_note') }}" class="nav-link">New Note</a>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-link">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="nav-link">Login</a>
+                    <a href="{{ url_for('auth.signup') }}" class="nav-link">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible" id="alert-{{ loop.index }}">
+                        {{ message }}
+                        <button class="close-btn" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+        // Auto-dismiss flash messages after 3 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.alert-dismissible');
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    alert.style.animation = 'slideOut 0.5s ease-out';
+                    setTimeout(function() {
+                        if (alert && alert.remove) {
+                            alert.remove();
+                        }
+                    }, 500);
+                }, 3000);
+            });
+        });
+
+        // Manual close button functionality
+        function closeAlert(element) {
+            const alert = element.parentElement;
+            alert.style.animation = 'slideOut 0.5s ease-out';
+            setTimeout(() => alert.remove(), 500);
+        }
+    </script>
+</body>
+</html>
